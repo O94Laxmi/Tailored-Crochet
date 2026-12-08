@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tailored Crochet | Handmade With Love</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+
+</head><body>
+    {% with messages=
+    get_flashed_messages(with_categories=true)%}
+    {% if messages %}
+         {% for category, message in messages %}
+             <div class="flash-message">
+            {{message}}
+          </div>
+        {% endfor %}
+       {% endif %}
+    {% endwith %}
+
+<!-- NAVIGATION -->
+
+<header>
+    <nav class="navbar">
+
+        <!-- Logo -->
+        <div class="logo">
+            🧶 Tailored Crochet
+        </div>
+
+        <!-- Main Navigation -->
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#categories">Categories</a></li>
+            <li><a href="#products">Shop</a></li>
+            <li><a href="#custom">Custom Orders</a></li>
+        </ul>
+
+        <!-- User Actions -->
+        <div class="nav-buttons">
+
+            {% if session.get('user_id') %}
+
+                <span class="welcome-text">
+                    Welcome, {{ session.get('user_name') }}!
+                </span>
+
+                {% if session.get('user_role') == 'customer' %}
+                    <a href="{{ url_for('my_orders') }}">My Orders</a>
+                    <a href="{{ url_for('profile') }}">My Profile</a>
+                    <a href="{{ url_for('wishlist') }}">My Wishlist ❤️</a>
+                {% endif %}
+
+                <a href="{{ url_for('logout') }}" class="nav-logout">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}" class="nav-login">
+                    Login
+                </a>
+
+            {% endif %}
+
+            <button class="cart-btn" onclick="showCart()">
+                🛒 <span id="cart-count">0</span>
+            </button>
+
+        </div>
+
+    </nav>
+</header>
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <p class="subtitle">HANDMADE WITH LOVE ❤️</p>
+
+        <h1>Little Things,<br>Made with Love.</h1>
+
+        <p>
+            Discover beautiful handmade crochet creations.
+            Every stitch tells a story, every product is
+            crafted with care.
+        </p>
+
+        <a href="#products" class="shop-btn">
+            Explore Collection
+        </a>
+
+    </div>
+
+    <div class="hero-image">
+
+        <div class="hero-emoji">🧸 🌸 🧶</div>
+
+        <p>Made with patience, passion & love.</p>
+
+    </div>
+
+</section>
+
+
+<!-- SEARCH BAR -->
+
+<section class="search-section">
+
+    <h2>Find Your Favourite Creation</h2>
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search crochet products..."
+            oninput="searchProducts()"
+        >
+
+        <button type="button" onclick="searchProducts(true)">🔍 Search</button>
+
+    </div>
+
+</section>
+
+
+<!-- CATEGORIES -->
+
+<section class="categories section" id="categories">
+
+    <h2>Explore Our Collections</h2>
+
+    <p class="section-desc">
+        Find something special for every occasion.
+    </p>
+
+    <div class="category-container">
+
+        <div class="category-card">
+            <span>🧸</span>
+            <h3>Crochet Toys</h3>
+        </div>
+
+        <div class="category-card">
+            <span>🌷</span>
+            <h3>Crochet Flowers</h3>
+        </div>
+
+        <div class="category-card">
+            <span>👜</span>
+            <h3>Crochet Bags</h3>
+        </div>
+
+        <div class="category-card">
+            <span>🔑</span>
+            <h3>Keychains</h3>
+        </div>
+
+        <div class="category-card">
+            <span>🎀</span>
+            <h3>Accessories</h3>
+        </div>
+
+        <div class="category-card">
+            <span>🎁</span>
+            <h3>Custom Gifts</h3>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURED PRODUCTS -->
+
+<section class="products section" id="products">
+
+    <h2>Our Featured Creations</h2>
+
+    <p class="section-desc">
+        Handcrafted treasures, specially for you.
+    </p>
+
+    <div class="product-container" id="productContainer">
+
+
+       {% for product in products %}
+
+<div class="product-card" data-name="{{ product.name|lower }}">
+
+    {% if product.image %}
+    <img src="{{ url_for('static', filename='images/' ~ product.image) }}"
+         class="product-image" alt="{{ product.name }}">
+    {% endif %}
+
+    <h3>{{ product.name }}</h3>
+    <p>{{ product.description }}</p>
+    <h4>₹{{ product.price }}</h4>
+
+    <button type="button" onclick='addToCart({{ product.name|tojson }}, {{ product.price }})'>
+        Add to Cart
+    </button>
+    <form method="POST"
+      action="{{ url_for('add_to_wishlist', product_id=product.id) }}">
+
+    <button type="submit">
+        ❤️ Add to Wishlist
+    </button>
+
+</form>
+
+</div>
+
+{% else %}
+
+<p>No products are available yet.</p>
+
+{% endfor %}
+        </div>
+
+    </div>
+
+    <p id="noResults" style="display:none; margin-top:25px;">
+        No matching products found. Try another search!
+    </p>
+
+</section>
+<!-- SHOPPING CART -->
+
+<section class="cart-section section" id="shoppingCart">
+
+    <h2>Your Shopping Cart 🛒</h2>
+
+    <div id="cartItems">
+        <p>Your cart is currently empty!</p>
+    </div>
+
+    <div class="cart-summary">
+
+        <h3>Total: ₹<span id="cartTotal">0</span></h3>
+
+        <button onclick="clearCart()">Clear Cart</button>
+
+        <button onclick="checkout()">Proceed to Checkout</button>
+
+    </div>
+
+</section>
+
+
+<!-- CUSTOM ORDER -->
+
+<!-- CUSTOM ORDER SECTION --><section class="custom-section" id="custom"><div class="custom-content">
+
+    <h2>Dream It. We'll Crochet It! 🌸</h2>
+
+    <p>
+        Have a special design in mind?
+        Share your ideas with us and we'll create something
+        beautiful just for you.
+    </p>
+
+    <form id="customOrderForm" method="POST" action="{{ url_for('custom_order') }}">
+
+        <div class="form-group">
+
+            <label for="customerName">Your Name</label>
+
+            <input
+                type="text"
+                id="customerName"
+                name="customer_name"
+                placeholder="Enter your full name"
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="customerEmail">Email Address</label>
+
+            <input
+                type="email"
+                id="customerEmail"
+                name="customer_email"
+                placeholder="Enter your email"
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="productType">Select Product</label>
+
+            <select id="productType" name="product_type" required>
+
+                <option value="">Choose a product</option>
+
+                <option>Crochet Toys</option>
+                <option>Crochet Flowers</option>
+                <option>Crochet Bags</option>
+                <option>Keychains</option>
+                <option>Accessories</option>
+                <option>Customised Gifts</option>
+                <option>Other</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="productColor">Preferred Colour</label>
+
+            <input
+                type="text"
+                id="productColor"
+                name="color"
+                placeholder="Example: Baby Pink, Lavender..."
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="productSize">Preferred Size</label>
+
+            <select id="productSize" name="size" required>
+
+                <option value="">Select size</option>
+                <option>Small</option>
+                <option>Medium</option>
+                <option>Large</option>
+                <option>Custom Size</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="quantity">Quantity</label>
+
+            <input
+                type="number"
+                id="quantity"
+                name="quantity"
+                min="1"
+                max="20"
+                value="1"
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="description">Describe Your Design</label>
+
+            <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Tell us about your desired design..."
+                required
+            ></textarea>
+
+        </div>
+
+
+        <button type="submit" class="submit-btn">
+            Submit Custom Request 💗
+        </button>
+
+    </form>
+
+    <p id="formMessage"></p>
+
+</div>
+
+</section>
+
+
+<!-- BENEFITS -->
+
+<section class="benefits section">
+
+    <h2>Why Choose Tailored Crochet?</h2>
+
+    <div class="benefit-container">
+
+        <div>
+            <span>🧶</span>
+            <h3>Handmade</h3>
+            <p>Every creation is made with care.</p>
+        </div>
+
+        <div>
+            <span>💗</span>
+            <h3>Customised</h3>
+            <p>Made according to your preferences.</p>
+        </div>
+
+        <div>
+            <span>🎁</span>
+            <h3>Perfect Gifts</h3>
+            <p>Special gifts for special moments.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <h2>🧶 Tailored Crochet</h2>
+
+    <p>Handmade with Love, Crafted Just for You.</p>
+
+    <p class="copyright">
+        © 2026 Tailored Crochet. All Rights Reserved.
+    </p>
+
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js')}}">defer</script>
+
+</body></html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Tailored Crochet</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <section class="section">
+        <h1>My Orders 🛍️</h1>
+        <p>Track all your purchases at Tailored Crochet.</p>
+
+        <a href="{{ url_for('home') }}">← Back to Home</a>
+
+        {% if order_details %}
+
+            {% for details in order_details %}
+
+                <div class="cart-item" style="margin-top: 25px;">
+
+                    <div>
+                        <h2>Order #{{ details.order.id }}</h2>
+
+                        <p>
+                            Date: {{ details.order.order_date }}
+                        </p>
+
+                        <p>
+                            Status:
+
+<span class="status-badge status-{{ details.order.status|lower }}">
+    {{ details.order.status }}
+</span>
+                        </p>
+
+                        <h3>Products</h3>
+
+                        {% for item in details['items'] %}
+                            <p>
+                                {{ item.product_name }}
+                                — Quantity: {{ item.quantity }}
+                                — ₹{{ item.price * item.quantity }}
+                            </p>
+                        {% endfor %}
+
+                        <h3>
+                            Total Amount: ₹{{ details.order.total_amount }}
+                        </h3>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't placed any orders yet.</p>
+
+        {% endif %}
+
+    </section>
+
+</body>
+</html>

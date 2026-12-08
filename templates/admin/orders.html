@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Orders | Tailored Crochet</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Tailored Crochet</h1>
+        <p>Customer Order Management</p>
+    </header>
+
+    <main class="section">
+
+        <h2>Customer Orders 🛍️</h2>
+        <p>View and manage custom crochet orders.</p>
+        <h2>Product Orders 🛍️</h2>
+<p>View orders placed through the shopping cart.</p>
+
+{% if product_order_details %}
+
+    {% for details in product_order_details %}
+
+        <div class="benefit-card">
+
+            <h3>Product Order #{{ details.order.id }}</h3>
+
+            <p><strong>Customer:</strong> {{ details.order.customer_name }}</p>
+
+            <p><strong>Email:</strong> {{ details.order.customer_email }}</p>
+
+            <p><strong>Order Date:</strong> {{ details.order.order_date }}</p>
+
+            <h4>Products Purchased:</h4>
+
+            {% for item in details['items'] %}
+                <p>
+                    {{ item.product_name }}
+                    — Quantity: {{ item.quantity }}
+                    — ₹{{ item.price * item.quantity }}
+                </p>
+            {% endfor %}
+
+            <p><strong>Total Amount:</strong> ₹{{ details.order.total_amount }}</p>
+
+            <p><strong>Status:</strong> {{ details.order.status }}</p>
+            <form method="POST"
+      action="{{ url_for('update_product_order_status', order_id=details.order.id) }}">
+
+    <label>Update Order Status:</label>
+
+    <select name="status" required>
+        <option value="Pending" {% if details.order.status == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Accepted" {% if details.order.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+        <option value="Completed" {% if details.order.status == 'Completed' %}selected{% endif %}>Completed</option>
+        <option value="Rejected" {% if details.order.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+
+    <button type="submit">Update Status</button>
+
+</form>
+           
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No product orders have been received yet.</p>
+
+{% endif %}
+
+<br>
+<hr>
+<br>
+<h2>Custom Orders 🧶</h2>
+
+        {% if orders %}
+
+            {% for order in orders %}
+
+                <div class="benefit-card">
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+                    <p><strong>Email:</strong> {{ order.customer_email }}</p>
+                    <p><strong>Product:</strong> {{ order.product_type }}</p>
+                    <p><strong>Color:</strong> {{ order.color }}</p>
+                    <p><strong>Size:</strong> {{ order.size }}</p>
+                    <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+                    <p><strong>Description:</strong> {{ order.description }}</p>
+                    <p><strong>Status:</strong> {{ order.status }}</p>
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+
+    <label>Update Order Status:</label>
+
+    <select name="status" required>
+        <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Accepted" {% if order.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+        <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+        <option value="Rejected" {% if order.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+
+    <button type="submit">Update Status</button>
+
+</form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No customer orders have been received yet.</p>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+    </main>
+
+</body>
+</html>

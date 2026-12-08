@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Tailored Crochet</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Tailored Crochet</h1>
+        <p>Admin Dashboard</p>
+    </header>
+
+    <main class="section">
+
+        <h2>Welcome, Store Owner! 🧶</h2>
+        <div class="benefits">
+
+    <div class="benefit-card">
+        <h3>📦 Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="benefit-card">
+        <h3>🛍️ Total Orders</h3>
+        <h2>{{ total_orders }}</h2>
+    </div>
+
+    <div class="benefit-card">
+        <h3>⏳ Pending Orders</h3>
+        <h2>{{ pending_orders }}</h2>
+    </div>
+    <div class="benefit-card">
+    <h3>👥 Total Customers</h3>
+    <h2>{{ total_customers }}</h2>
+</div>
+
+<div class="benefit-card">
+    <h3>🛍️ Product Orders</h3>
+    <h2>{{ total_product_orders }}</h2>
+</div>
+
+<div class="benefit-card">
+    <h3>✅ Completed Orders</h3>
+    <h2>{{ completed_orders }}</h2>
+</div>
+
+<div class="benefit-card">
+    <h3>💰 Total Sales</h3>
+    <h2>₹{{ total_sales }}</h2>
+</div>
+
+</div>
+        <p>Manage your handmade crochet store from here.</p>
+
+        <div class="benefits">
+
+            <div class="benefit-card">
+                <h3>📦 Manage Products</h3>
+                <p>Add, edit and remove crochet products.</p>
+                <button onclick="window.location.href='{{url_for('admin_products')}}'"> Manage Products </button> 
+            </div>
+
+            <div class="benefit-card">
+                <h3>🛍️ Customer Orders</h3>
+                <p>View and manage customer orders.</p>
+                <button onclick="window.location.href='{{ url_for('admin_orders') }}'">
+    View Orders
+</button>
+            </div>
+
+            <div class="benefit-card">
+                <h3>📊 Store Overview</h3>
+                <p>Monitor your store activities.</p>
+                <button onclick="window.location.href='{{url_for('store_overview')}}'">View Overview</button>
+            </div>
+            <div class="benefit-card">
+    <h3>📦 Manage Orders</h3>
+    <p>View customer orders and update their status.</p>
+    <button onclick="window.location.href='/admin/orders'">
+        View Orders
+    </button>
+</div>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('logout') }}">Logout</a>
+
+    </main>
+
+</body>
+</html>
